@@ -197,4 +197,25 @@ describe('сценарии спеки', () => {
     expect(screen.getAllByLabelText('Имя').at(-1)).toHaveValue('Али')
     expect(screen.getAllByLabelText('Телефон').at(-1)).toHaveValue('+7 701 123 45 67')
   })
+
+  it('R21 все места заняты: «Свободных мест нет»', () => {
+    setClock(() => todayAt(17, 0))
+    const allSeats = []
+    for (let r = 1; r <= 8; r++) for (let n = 1; n <= 10; n++) allSeats.push({ row: r, number: n })
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0, allSeats)])
+    expect(screen.getByText('Свободных мест нет')).toBeInTheDocument()
+  })
+
+  it('R24 повторная отправка формы создаёт не более одной брони', () => {
+    setClock(() => todayAt(17, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    clickSeat(2, 3)
+    fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Али' } })
+    fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '+7 701 123 45 67' } })
+    const submit = screen.getByRole('button', { name: 'Забронировать' })
+    // двойной клик до обработки первого — защита submittingRef
+    fireEvent.click(submit)
+    fireEvent.click(submit)
+    expect(storedBookings()).toHaveLength(1)
+  })
 })
