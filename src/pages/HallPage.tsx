@@ -4,7 +4,7 @@ import { BookingForm } from '@/components/booking-form'
 import { HallSeatMap } from '@/components/hall-seat-map'
 import { canCreateBooking } from '@/lib/deadlines'
 import { formatPrice, totalFor } from '@/lib/pricing'
-import { MAX_SEATS_PER_BOOKING, seatKey, type Seat, type Session } from '@/lib/types'
+import { HALL_ROWS, MAX_SEATS_PER_BOOKING, SEATS_PER_ROW, seatKey, type Seat, type Session } from '@/lib/types'
 import { occupiedSeatKeys, useBookingStore } from '@/store/booking-store'
 
 export function HallPage() {
@@ -70,6 +70,7 @@ function HallView({ session }: { session: Session }) {
 
   const noSeatsSelected = selected.length === 0
   const bookingClosed = !canCreateBooking(now, session.startAt)
+  const noFreeSeats = occupied.size >= HALL_ROWS * SEATS_PER_ROW
 
   return (
     <div className="space-y-4">
@@ -81,6 +82,11 @@ function HallView({ session }: { session: Session }) {
           {new Date(session.startAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
         </p>
       </div>
+      {noFreeSeats && (
+        <p role="status" className="font-medium text-muted-foreground">
+          Свободных мест нет
+        </p>
+      )}
       <HallSeatMap occupiedKeys={occupied} selectedKeys={selectedKeys} onToggle={toggleSeat} />
       {limitMessage && (
         <p role="alert" className="text-sm text-destructive">
@@ -109,7 +115,7 @@ function HallView({ session }: { session: Session }) {
       <BookingForm
         defaultName={state.viewer?.name}
         defaultPhone={state.viewer?.phone}
-        disabled={noSeatsSelected || bookingClosed}
+        disabled={noSeatsSelected || bookingClosed || noFreeSeats}
         onValidSubmit={handleSubmit}
       />
     </div>
