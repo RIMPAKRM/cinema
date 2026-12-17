@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { HallSeatMap } from '@/components/hall-seat-map'
+import { formatPrice, totalFor } from '@/lib/pricing'
 import { MAX_SEATS_PER_BOOKING, seatKey, type Seat } from '@/lib/types'
 import { occupiedSeatKeys, useBookingStore } from '@/store/booking-store'
 
@@ -58,6 +59,9 @@ export function HallPage() {
           В одной брони не больше 6 мест
         </p>
       )}
+      <div className="text-lg font-semibold" aria-live="polite">
+        Сумма: {formatPrice(totalFor(selected))}
+      </div>
     </div>
   )
 }
