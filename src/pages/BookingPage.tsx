@@ -34,7 +34,7 @@ function BookingView({
   session: Session | undefined
   nowTs: number
 }) {
-  const { payBooking } = useBookingStore()
+  const { payBooking, cancelBooking } = useBookingStore()
   const status = effectiveStatus(booking, nowTs)
   return (
     <div className="space-y-4">
@@ -69,6 +69,11 @@ function BookingView({
             Оплатить
           </Button>
         </>
+      )}
+      {status === 'pending' && (
+        <Button variant="outline" className="w-full" onClick={() => cancelBooking(booking.id)}>
+          Отменить
+        </Button>
       )}
     </div>
   )
