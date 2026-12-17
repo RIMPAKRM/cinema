@@ -19,6 +19,22 @@ function storedBookings() {
   return (JSON.parse(raw) as { bookings: { id: string; status: string; totalPrice: number; seats: { row: number; number: number }[] }[] }).bookings
 }
 
+function seedPaidBooking() {
+  const created = todayAt(12, 0)
+  const booking = {
+    id: 'b1',
+    sessionId: 's1',
+    seats: [{ row: 5, number: 1 }],
+    viewerName: 'Али',
+    viewerPhone: '+7 701 123 45 67',
+    totalPrice: 2500,
+    status: 'paid',
+    createdAt: created,
+    expiresAt: created + 15 * 60 * 1000,
+  }
+  localStorage.setItem('cinema:v1:bookings', JSON.stringify({ version: 1, bookings: [booking] }))
+}
+
 describe('сценарии спеки', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => resetClock())
@@ -134,6 +150,34 @@ describe('сценарии спеки', () => {
     clickSeat(5, 5)
     clickSeat(8, 9)
     expect(screen.getByText('Сумма: 7 000 ₸')).toBeInTheDocument()
+  })
+
+  it('С4 отмена оплаченной брони: 4a за 61 минуту — разрешена', () => {
+    setClock(() => todayAt(17, 59))
+    seedPaidBooking()
+    renderApp('/booking/b1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
+    expect(screen.getByText('Отменена')).toBeInTheDocument()
+    // места освобождены
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    expect(screen.getAllByRole('button', { name: 'Ряд 5, место 1' }).at(-1)).not.toBeDisabled()
+  })
+
+  it('С4 отмена оплаченной брони: 4b ровно за 60 минут — разрешена', () => {
+    setClock(() => todayAt(18, 0))
+    seedPaidBooking()
+    renderApp('/booking/b1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
+    expect(screen.getByText('Отменена')).toBeInTheDocument()
+  })
+
+  it('С4 отмена оплаченной брони: 4c за 59 минут — кнопка скрыта, статус не меняется', () => {
+    setClock(() => todayAt(18, 1))
+    seedPaidBooking()
+    renderApp('/booking/b1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    expect(screen.queryByRole('button', { name: 'Отменить' })).not.toBeInTheDocument()
+    expect(screen.getByText('Оплачена')).toBeInTheDocument()
+    expect(storedBookings()[0]?.status).toBe('paid')
   })
 
   it('С7 повторное бронирование с сохранёнными данными', () => {
