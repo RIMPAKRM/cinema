@@ -90,7 +90,7 @@ function HallView({ session }: { session: Session }) {
       <HallSeatMap occupiedKeys={occupied} selectedKeys={selectedKeys} onToggle={toggleSeat} />
       {limitMessage && (
         <p role="alert" className="text-sm text-destructive">
-          В одной брони не больше 6 мест
+          В одной брони не больше 4 мест
         </p>
       )}
       <div className="text-lg font-semibold" aria-live="polite">

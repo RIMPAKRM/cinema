@@ -40,7 +40,7 @@ export interface Viewer {
 
 export const HALL_ROWS = 8
 export const SEATS_PER_ROW = 10
-export const MAX_SEATS_PER_BOOKING = 6
+export const MAX_SEATS_PER_BOOKING = 4
 
 export function seatKey(seat: Seat): string {
   return `${seat.row}-${seat.number}`

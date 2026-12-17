@@ -86,7 +86,7 @@ export function createBookingInState(
     }
   }
   if (input.seats.length < 1 || input.seats.length > MAX_SEATS_PER_BOOKING) {
-    return { state, result: { ok: false, error: 'В одной брони от 1 до 6 мест' } }
+    return { state, result: { ok: false, error: 'В одной брони от 1 до 4 мест' } }
   }
   const validation = validateViewer(input.name, input.phone)
   if (!validation.ok) {
