@@ -1,0 +1,475 @@
+{
+  "sessions": [
+    {
+      "id": "s1",
+      "movieTitle": "Интерстеллар",
+      "dayOffset": 0,
+      "time": "19:00",
+      "occupiedSeats": [
+        {
+          "row": 1,
+          "number": 1
+        },
+        {
+          "row": 1,
+          "number": 2
+        },
+        {
+          "row": 3,
+          "number": 5
+        },
+        {
+          "row": 3,
+          "number": 6
+        },
+        {
+          "row": 5,
+          "number": 1
+        },
+        {
+          "row": 5,
+          "number": 2
+        },
+        {
+          "row": 5,
+          "number": 3
+        },
+        {
+          "row": 7,
+          "number": 7
+        },
+        {
+          "row": 8,
+          "number": 5
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "movieTitle": "Начало",
+      "dayOffset": 0,
+      "time": "12:00",
+      "occupiedSeats": [
+        {
+          "row": 2,
+          "number": 5
+        },
+        {
+          "row": 4,
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "movieTitle": "Дюнкерк",
+      "dayOffset": 0,
+      "time": "21:30",
+      "occupiedSeats": [
+        {
+          "row": 1,
+          "number": 1
+        },
+        {
+          "row": 1,
+          "number": 2
+        },
+        {
+          "row": 1,
+          "number": 3
+        },
+        {
+          "row": 1,
+          "number": 4
+        },
+        {
+          "row": 1,
+          "number": 5
+        },
+        {
+          "row": 1,
+          "number": 6
+        },
+        {
+          "row": 1,
+          "number": 7
+        },
+        {
+          "row": 1,
+          "number": 8
+        },
+        {
+          "row": 1,
+          "number": 9
+        },
+        {
+          "row": 1,
+          "number": 10
+        },
+        {
+          "row": 2,
+          "number": 1
+        },
+        {
+          "row": 2,
+          "number": 2
+        },
+        {
+          "row": 2,
+          "number": 3
+        },
+        {
+          "row": 2,
+          "number": 4
+        },
+        {
+          "row": 2,
+          "number": 5
+        },
+        {
+          "row": 2,
+          "number": 6
+        },
+        {
+          "row": 2,
+          "number": 7
+        },
+        {
+          "row": 2,
+          "number": 8
+        },
+        {
+          "row": 2,
+          "number": 9
+        },
+        {
+          "row": 2,
+          "number": 10
+        },
+        {
+          "row": 3,
+          "number": 1
+        },
+        {
+          "row": 3,
+          "number": 2
+        },
+        {
+          "row": 3,
+          "number": 3
+        },
+        {
+          "row": 3,
+          "number": 4
+        },
+        {
+          "row": 3,
+          "number": 5
+        },
+        {
+          "row": 3,
+          "number": 6
+        },
+        {
+          "row": 3,
+          "number": 7
+        },
+        {
+          "row": 3,
+          "number": 8
+        },
+        {
+          "row": 3,
+          "number": 9
+        },
+        {
+          "row": 3,
+          "number": 10
+        },
+        {
+          "row": 4,
+          "number": 1
+        },
+        {
+          "row": 4,
+          "number": 2
+        },
+        {
+          "row": 4,
+          "number": 3
+        },
+        {
+          "row": 4,
+          "number": 4
+        },
+        {
+          "row": 4,
+          "number": 5
+        },
+        {
+          "row": 4,
+          "number": 6
+        },
+        {
+          "row": 4,
+          "number": 7
+        },
+        {
+          "row": 4,
+          "number": 8
+        },
+        {
+          "row": 4,
+          "number": 9
+        },
+        {
+          "row": 4,
+          "number": 10
+        },
+        {
+          "row": 5,
+          "number": 1
+        },
+        {
+          "row": 5,
+          "number": 2
+        },
+        {
+          "row": 5,
+          "number": 3
+        },
+        {
+          "row": 5,
+          "number": 4
+        },
+        {
+          "row": 5,
+          "number": 5
+        },
+        {
+          "row": 5,
+          "number": 6
+        },
+        {
+          "row": 5,
+          "number": 7
+        },
+        {
+          "row": 5,
+          "number": 8
+        },
+        {
+          "row": 5,
+          "number": 9
+        },
+        {
+          "row": 5,
+          "number": 10
+        },
+        {
+          "row": 6,
+          "number": 1
+        },
+        {
+          "row": 6,
+          "number": 2
+        },
+        {
+          "row": 6,
+          "number": 3
+        },
+        {
+          "row": 6,
+          "number": 4
+        },
+        {
+          "row": 6,
+          "number": 5
+        },
+        {
+          "row": 6,
+          "number": 6
+        },
+        {
+          "row": 6,
+          "number": 7
+        },
+        {
+          "row": 6,
+          "number": 8
+        },
+        {
+          "row": 6,
+          "number": 9
+        },
+        {
+          "row": 6,
+          "number": 10
+        },
+        {
+          "row": 7,
+          "number": 1
+        },
+        {
+          "row": 7,
+          "number": 2
+        },
+        {
+          "row": 7,
+          "number": 3
+        },
+        {
+          "row": 7,
+          "number": 4
+        },
+        {
+          "row": 7,
+          "number": 5
+        },
+        {
+          "row": 7,
+          "number": 6
+        },
+        {
+          "row": 7,
+          "number": 7
+        },
+        {
+          "row": 7,
+          "number": 8
+        },
+        {
+          "row": 7,
+          "number": 9
+        },
+        {
+          "row": 7,
+          "number": 10
+        },
+        {
+          "row": 8,
+          "number": 1
+        },
+        {
+          "row": 8,
+          "number": 2
+        },
+        {
+          "row": 8,
+          "number": 3
+        },
+        {
+          "row": 8,
+          "number": 4
+        },
+        {
+          "row": 8,
+          "number": 5
+        },
+        {
+          "row": 8,
+          "number": 6
+        },
+        {
+          "row": 8,
+          "number": 7
+        },
+        {
+          "row": 8,
+          "number": 8
+        },
+        {
+          "row": 8,
+          "number": 9
+        },
+        {
+          "row": 8,
+          "number": 10
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "movieTitle": "Интерстеллар",
+      "dayOffset": 1,
+      "time": "15:00",
+      "occupiedSeats": [
+        {
+          "row": 1,
+          "number": 5
+        },
+        {
+          "row": 1,
+          "number": 6
+        },
+        {
+          "row": 1,
+          "number": 7
+        },
+        {
+          "row": 6,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "movieTitle": "Оппенгеймер",
+      "dayOffset": 1,
+      "time": "18:30",
+      "occupiedSeats": [
+        {
+          "row": 4,
+          "number": 1
+        },
+        {
+          "row": 4,
+          "number": 2
+        },
+        {
+          "row": 4,
+          "number": 3
+        },
+        {
+          "row": 4,
+          "number": 4
+        },
+        {
+          "row": 4,
+          "number": 5
+        },
+        {
+          "row": 8,
+          "number": 1
+        },
+        {
+          "row": 8,
+          "number": 10
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "movieTitle": "Интерстеллар",
+      "dayOffset": 2,
+      "time": "20:00",
+      "occupiedSeats": []
+    },
+    {
+      "id": "s7",
+      "movieTitle": "Джентльмены",
+      "dayOffset": 2,
+      "time": "13:00",
+      "occupiedSeats": [
+        {
+          "row": 2,
+          "number": 2
+        },
+        {
+          "row": 2,
+          "number": 3
+        }
+      ]
+    }
+  ]
+}
