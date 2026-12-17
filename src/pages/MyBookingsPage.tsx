@@ -77,6 +77,7 @@ export function MyBookingsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">Мои брони</h1>
+      {ordered.length === 0 && <p className="text-muted-foreground">У вас пока нет броней</p>}
       <ul className="space-y-2">
         {ordered.map(({ booking, session }) => (
           <BookingCard key={booking.id} booking={booking} session={session} nowTs={now} />
