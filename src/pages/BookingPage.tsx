@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Countdown } from '@/components/countdown'
+import { canCancelPaid } from '@/lib/deadlines'
 import { formatPrice } from '@/lib/pricing'
 import type { Booking, Session } from '@/lib/types'
 import { effectiveStatus, useBookingStore } from '@/store/booking-store'
@@ -71,6 +72,11 @@ function BookingView({
         </>
       )}
       {status === 'pending' && (
+        <Button variant="outline" className="w-full" onClick={() => cancelBooking(booking.id)}>
+          Отменить
+        </Button>
+      )}
+      {status === 'paid' && session && canCancelPaid(nowTs, session.startAt) && (
         <Button variant="outline" className="w-full" onClick={() => cancelBooking(booking.id)}>
           Отменить
         </Button>
