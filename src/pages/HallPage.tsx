@@ -30,6 +30,7 @@ function HallView({ session }: { session: Session }) {
   const [selected, setSelected] = useState<Seat[]>([])
   const [limitMessage, setLimitMessage] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [unavailableSeats, setUnavailableSeats] = useState<Seat[]>([])
   const submittingRef = useRef(false)
 
   const occupied = occupiedSeatKeys(session, state.bookings, now)
@@ -61,6 +62,8 @@ function HallView({ session }: { session: Session }) {
       return
     }
     setSubmitError(result.error)
+    // R9: показать, какие места недоступны
+    setUnavailableSeats(result.unavailableSeats ?? [])
     submittingRef.current = false
   }
 
@@ -86,9 +89,15 @@ function HallView({ session }: { session: Session }) {
         Сумма: {formatPrice(totalFor(selected))}
       </div>
       {submitError && (
-        <p role="alert" className="text-sm text-destructive">
-          {submitError}
-        </p>
+        <div role="alert" className="text-sm text-destructive">
+          <p>{submitError}</p>
+          {unavailableSeats.length > 0 && (
+            <p>
+              Недоступны:{' '}
+              {unavailableSeats.map((s) => `ряд ${s.row}, место ${s.number}`).join('; ')}
+            </p>
+          )}
+        </div>
       )}
       <BookingForm
         defaultName={state.viewer?.name}
