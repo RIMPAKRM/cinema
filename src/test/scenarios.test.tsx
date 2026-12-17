@@ -101,4 +101,22 @@ describe('сценарии спеки', () => {
     clickSeat(8, 9)
     expect(screen.getByText('Сумма: 7 000 ₸')).toBeInTheDocument()
   })
+
+  it('С7 повторное бронирование с сохранёнными данными', () => {
+    // Дано: зритель уже оформил бронь с именем «Али» и телефоном «+7 701 123 45 67»
+    setClock(() => todayAt(17, 0))
+    const sessions = [
+      sessionAt('s1', 'Интерстеллар', 0, 19, 0),
+      sessionAt('s2', 'Начало', 1, 15, 0),
+    ]
+    renderApp('/session/s1', sessions)
+    clickSeat(2, 3)
+    fillFormAndSubmit()
+    expect(storedBookings()).toHaveLength(1)
+
+    // Когда: оформляет новую бронь на другой сеанс — поля уже заполнены
+    renderApp('/session/s2', sessions)
+    expect(screen.getAllByLabelText('Имя').at(-1)).toHaveValue('Али')
+    expect(screen.getAllByLabelText('Телефон').at(-1)).toHaveValue('+7 701 123 45 67')
+  })
 })
