@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Countdown } from '@/components/countdown'
 import { formatPrice } from '@/lib/pricing'
 import type { Booking, Session } from '@/lib/types'
@@ -33,6 +34,7 @@ function BookingView({
   session: Session | undefined
   nowTs: number
 }) {
+  const { payBooking } = useBookingStore()
   const status = effectiveStatus(booking, nowTs)
   return (
     <div className="space-y-4">
@@ -60,7 +62,14 @@ function BookingView({
           <dd className="text-lg font-semibold">{formatPrice(booking.totalPrice)}</dd>
         </div>
       </dl>
-      {status === 'pending' && <Countdown expiresAt={booking.expiresAt} nowTs={nowTs} />}
+      {status === 'pending' && (
+        <>
+          <Countdown expiresAt={booking.expiresAt} nowTs={nowTs} />
+          <Button className="w-full" onClick={() => payBooking(booking.id)}>
+            Оплатить
+          </Button>
+        </>
+      )}
     </div>
   )
 }
