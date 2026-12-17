@@ -45,10 +45,44 @@ describe('сценарии спеки', () => {
     // переход на страницу брони
     expect(router.state.location.pathname).toBe(`/booking/${bookings[0]?.id}`)
 
+    // таймер автоснятия около 15:00 на странице брони
+    expect(screen.getByRole('timer')).toBeInTheDocument()
+    expect(screen.getByRole('timer').textContent).toMatch(/1[45]:\d\d/)
+
     // места 3 и 4 ряда 2 заняты на схеме зала
     renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
     expect(screen.getAllByRole('button', { name: 'Ряд 2, место 3' }).at(-1)).toBeDisabled()
     expect(screen.getAllByRole('button', { name: 'Ряд 2, место 4' }).at(-1)).toBeDisabled()
+  })
+
+  it('С3 автоснятие неоплаченной брони при закрытом приложении', () => {
+    // Дано: бронь создана в 14:00 и не оплачена, место 1 ряда 5 занято этой бронью
+    const created = todayAt(14, 0)
+    const booking = {
+      id: 'b1',
+      sessionId: 's1',
+      seats: [{ row: 5, number: 1 }],
+      viewerName: 'Али',
+      viewerPhone: '+7 701 123 45 67',
+      totalPrice: 2500,
+      status: 'pending',
+      createdAt: created,
+      expiresAt: created + 15 * 60 * 1000,
+    }
+    localStorage.setItem('cinema:v1:bookings', JSON.stringify({ version: 1, bookings: [booking] }))
+
+    // Когда: наступает 14:15, приложение закрыто. Зритель открывает приложение в 14:20
+    setClock(() => todayAt(14, 20))
+
+    // Тогда: в «Мои брони» бронь видна со статусом «истекла»
+    renderApp('/bookings', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    expect(screen.getByText('Истекла')).toBeInTheDocument()
+
+    // и место 1 ряда 5 свободно на схеме зала
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    expect(
+      screen.getAllByRole('button', { name: 'Ряд 5, место 1' }).at(-1),
+    ).not.toBeDisabled()
   })
 
   it('С2 отказ при выборе седьмого места', () => {
