@@ -10,11 +10,12 @@ import {
 } from 'react'
 import { canCreateBooking, expiresAtFor, isExpired } from '@/lib/deadlines'
 import { now as clockNow } from '@/lib/clock'
-import { totalFor } from '@/lib/pricing'
+import { totalFor, totalWithDiscount } from '@/lib/pricing'
 import { validateViewer } from '@/lib/validation'
 import {
   MAX_SEATS_PER_BOOKING,
   seatKey,
+  sofaPartnerOf,
   type Booking,
   type BookingStatus,
   type Seat,
@@ -34,6 +35,7 @@ export interface CreateInput {
   seats: Seat[]
   name: string
   phone: string
+  isStudent?: boolean
 }
 
 export type CreateResult =
@@ -100,6 +102,18 @@ export function createBookingInState(
       result: { ok: false, error: 'Некоторые места уже заняты', unavailableSeats },
     }
   }
+  // R25: диваны продаются только парами — каждое место ряда 8 в брони должно идти со своей половиной
+  const inputKeys = new Set(input.seats.map(seatKey))
+  const incompletePair = input.seats.find((seat) => {
+    const partner = sofaPartnerOf(seat)
+    return partner && !inputKeys.has(seatKey(partner))
+  })
+  if (incompletePair) {
+    return {
+      state,
+      result: { ok: false, error: 'Диваны ряда 8 продаются только парами' },
+    }
+  }
 
   const booking: Booking = {
     id: crypto.randomUUID(),
@@ -107,7 +121,7 @@ export function createBookingInState(
     seats: input.seats,
     viewerName: input.name.trim(),
     viewerPhone: input.phone,
-    totalPrice: totalFor(input.seats),
+    totalPrice: totalWithDiscount(totalFor(input.seats), input.isStudent ?? false, session.startAt),
     status: 'pending',
     createdAt: nowTs,
     expiresAt: expiresAtFor(nowTs),
