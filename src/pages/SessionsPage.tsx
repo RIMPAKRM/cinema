@@ -47,9 +47,12 @@ export function SessionsPage() {
       .sort((a, b) => a.startAt - b.startAt),
   }))
 
+  const hasSessions = groups.some((group) => group.items.length > 0)
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold">Сеансы</h1>
+      {!hasSessions && <p className="text-muted-foreground">Сеансов нет</p>}
       {groups.map(
         (group) =>
           group.items.length > 0 && (
