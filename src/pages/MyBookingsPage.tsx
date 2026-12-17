@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { canCancelPaid } from '@/lib/deadlines'
 import { formatPrice } from '@/lib/pricing'
 import type { Booking, BookingStatus, Session } from '@/lib/types'
 import { effectiveStatus, useBookingStore } from '@/store/booking-store'
@@ -32,12 +34,16 @@ function BookingCard({
   session: Session | undefined
   nowTs: number
 }) {
+  const { cancelBooking } = useBookingStore()
   const status = effectiveStatus(booking, nowTs)
+  const cancellable =
+    status === 'pending' ||
+    (status === 'paid' && session !== undefined && canCancelPaid(nowTs, session.startAt))
   return (
     <li>
-      <Link to={`/booking/${booking.id}`} className="block">
-        <Card className="transition-colors hover:bg-accent">
-          <CardContent className="space-y-1 p-4">
+      <Card className="transition-colors hover:bg-accent">
+        <CardContent className="space-y-1 p-4">
+          <Link to={`/booking/${booking.id}`} className="block space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{session?.movieTitle ?? 'Сеанс'}</span>
               <Badge variant={status === 'paid' ? 'default' : 'secondary'}>
@@ -51,9 +57,19 @@ function BookingCard({
             )}
             <div className="text-sm">{formatSeats(booking)}</div>
             <div className="text-sm font-medium">{formatPrice(booking.totalPrice)}</div>
-          </CardContent>
-        </Card>
-      </Link>
+          </Link>
+          {cancellable && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={() => cancelBooking(booking.id)}
+            >
+              Отменить
+            </Button>
+          )}
+        </CardContent>
+      </Card>
     </li>
   )
 }
