@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BookingForm } from '@/components/booking-form'
 import { HallSeatMap } from '@/components/hall-seat-map'
+import { canCreateBooking } from '@/lib/deadlines'
 import { formatPrice, totalFor } from '@/lib/pricing'
 import { MAX_SEATS_PER_BOOKING, seatKey, type Seat, type Session } from '@/lib/types'
 import { occupiedSeatKeys, useBookingStore } from '@/store/booking-store'
@@ -68,6 +69,7 @@ function HallView({ session }: { session: Session }) {
   }
 
   const noSeatsSelected = selected.length === 0
+  const bookingClosed = !canCreateBooking(now, session.startAt)
 
   return (
     <div className="space-y-4">
@@ -99,10 +101,15 @@ function HallView({ session }: { session: Session }) {
           )}
         </div>
       )}
+      {bookingClosed && (
+        <p role="alert" className="text-sm text-destructive">
+          Бронирование закрыто: до начала сеанса меньше 15 минут
+        </p>
+      )}
       <BookingForm
         defaultName={state.viewer?.name}
         defaultPhone={state.viewer?.phone}
-        disabled={noSeatsSelected}
+        disabled={noSeatsSelected || bookingClosed}
         onValidSubmit={handleSubmit}
       />
     </div>
