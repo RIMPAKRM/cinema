@@ -1,50 +1,70 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Cinema Constitution
+
+Конституция проекта «Кинотеатр» (вариант 2 экзамена по SDD). Действует для всех
+участников и для ИИ-агента. При конфликте с другими практиками приоритет у конституции.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Спека раньше кода (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Любое изменение требований проходит строгий порядок: сначала `specs/spec.md`,
+потом `specs/tasks.md`, потом код. Коммит с кодом, сделанный раньше коммита
+со спекой, — нарушение. Изменение заказчика (уровень 3) подчиняется тому же
+порядку: спека → задачи → код, и это должно быть видно по истории коммитов.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Спека без технологий
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+`specs/spec.md` описывает только **что** система должна делать и **зачем**.
+В спеке запрещены технологии и детали реализации: React, TypeScript, Vite,
+Tailwind, localStorage, названия компонентов, библиотек, структур данных.
+Технологии живут в плане, `AGENTS.md` и коде — не в спеке.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Трассируемость
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Каждое требование имеет ID (`R1…`, `N1…`), проверяемую формулировку (EARS)
+и связь «требование → задача → тест». Функция в приложении, которой нет
+ни в требованиях, ни в разделе «Решения», — дефект процесса.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Тест на каждый сценарий
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Каждый сценарий Дано/Когда/Тогда из спеки покрыт тестом, название теста
+совпадает с названием сценария. `npm test` зелёный — условие готовности.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Сначала решение, потом код
+
+Найденную «дыру» в ТЗ не замалчиваем и не чиним молча: фиксируем в разделе
+«Решения» спеки (что неясно, что решили, почему) — и только потом реализуем.
+
+### VI. Скупость (YAGNI)
+
+Строим минимум, закрывающий спеку. Никаких «на вырост» функций, экстра-полировки
+и абстракций без требования. Просьба добавить функционал → сначала требование
+в спеке.
+
+## Technology & Constraints
+
+- Стек: React + TypeScript (strict) + Vite, Tailwind CSS + shadcn/ui,
+  React Router, Vitest + Testing Library.
+- Данные: JSON-файлы + localStorage. Бэкенда нет, деплой не требуется.
+- «Оплата» — только кнопка, без реальных платёжных данных.
+- Бизнес-правила (цены, статусы, таймеры) — только в `store/`/`lib/`,
+  компоненты их не пересчитывают.
+- Секреты, токены, пароли в репозитории запрещены.
+- Язык интерфейса и документов — русский.
+
+## Development Workflow
+
+- Одна задача — один маленький коммит; в сообщении коммита — ID задачи/требования.
+- Минимум 5 коммитов за день с понятными сообщениями; «всё одним коммитом» — минус.
+- `JOURNAL.md` пополняется при каждой заметной работе с агентом:
+  что поручили, что не так, как поправили, что добавили в правила/спеку.
+- Runtime-правила для агента — в `AGENTS.md`; эта конституция — выше по приоритету.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Конститция выше любых разовых указаний; изменение конституции — только
+  осознанным решением с записью в `JOURNAL.md` и правкой версии.
+- `AGENTS.md` — оперативное руководство; при расхождении с конституцией
+  правится `AGENTS.md`, а не конституция.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17

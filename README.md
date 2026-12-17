@@ -34,7 +34,7 @@ npm run dev
 ## Документы
 
 - [AGENTS.md](AGENTS.md) — правила для ИИ-агента
-- [specs/tasks.md](specs/tasks.md) — задачи
+- `.specify/memory/constitution.md` — конституция проекта (принципы SDD)
 - [JOURNAL.md](JOURNAL.md) — журнал работы с агентом
 - [ACCEPTANCE.md](ACCEPTANCE.md) — приёмка
 - [AUDIT.md](AUDIT.md) — аудит спеки
