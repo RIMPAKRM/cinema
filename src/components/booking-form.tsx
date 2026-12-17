@@ -8,10 +8,21 @@ interface BookingFormProps {
   defaultName?: string
   defaultPhone?: string
   disabled?: boolean
+  studentVisible?: boolean
+  isStudent?: boolean
+  onStudentChange?: (value: boolean) => void
   onValidSubmit: (values: { name: string; phone: string }) => void
 }
 
-export function BookingForm({ defaultName = '', defaultPhone = '', disabled = false, onValidSubmit }: BookingFormProps) {
+export function BookingForm({
+  defaultName = '',
+  defaultPhone = '',
+  disabled = false,
+  studentVisible = false,
+  isStudent = false,
+  onStudentChange,
+  onValidSubmit,
+}: BookingFormProps) {
   const [name, setName] = useState(defaultName)
   const [phone, setPhone] = useState(defaultPhone)
   const [errors, setErrors] = useState<ViewerErrors>({})
@@ -60,6 +71,18 @@ export function BookingForm({ defaultName = '', defaultPhone = '', disabled = fa
           </p>
         )}
       </div>
+      {studentVisible && (
+        <div className="flex items-center gap-2">
+          <input
+            id="student-ticket"
+            type="checkbox"
+            checked={isStudent}
+            onChange={(e) => onStudentChange?.(e.target.checked)}
+            className="h-4 w-4"
+          />
+          <Label htmlFor="student-ticket">Студенческий билет (−30%)</Label>
+        </div>
+      )}
       <Button type="submit" disabled={disabled} className="w-full">
         Забронировать
       </Button>
