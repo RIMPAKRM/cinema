@@ -1,18 +1,15 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BookingForm } from '@/components/booking-form'
 import { HallSeatMap } from '@/components/hall-seat-map'
 import { formatPrice, totalFor } from '@/lib/pricing'
-import { MAX_SEATS_PER_BOOKING, seatKey, type Seat } from '@/lib/types'
+import { MAX_SEATS_PER_BOOKING, seatKey, type Seat, type Session } from '@/lib/types'
 import { occupiedSeatKeys, useBookingStore } from '@/store/booking-store'
 
 export function HallPage() {
   const { id } = useParams()
-  const { sessions, state, now } = useBookingStore()
+  const { sessions } = useBookingStore()
   const session = sessions.find((s) => s.id === id)
-
-  const [selected, setSelected] = useState<Seat[]>([])
-  const [limitMessage, setLimitMessage] = useState(false)
-
   if (!session) {
     return (
       <div className="space-y-3">
@@ -23,6 +20,17 @@ export function HallPage() {
       </div>
     )
   }
+  return <HallView session={session} />
+}
+
+function HallView({ session }: { session: Session }) {
+  const navigate = useNavigate()
+  const { state, now, createBooking } = useBookingStore()
+
+  const [selected, setSelected] = useState<Seat[]>([])
+  const [limitMessage, setLimitMessage] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const submittingRef = useRef(false)
 
   const occupied = occupiedSeatKeys(session, state.bookings, now)
   const selectedKeys = new Set(selected.map(seatKey))
@@ -43,6 +51,21 @@ export function HallPage() {
     setSelected((prev) => [...prev, seat])
   }
 
+  function handleSubmit({ name, phone }: { name: string; phone: string }) {
+    // R24: повторная отправка до результата первой не создаёт вторую бронь
+    if (submittingRef.current) return
+    submittingRef.current = true
+    const result = createBooking({ sessionId: session.id, seats: selected, name, phone })
+    if (result.ok) {
+      navigate(`/booking/${result.booking.id}`)
+      return
+    }
+    setSubmitError(result.error)
+    submittingRef.current = false
+  }
+
+  const noSeatsSelected = selected.length === 0
+
   return (
     <div className="space-y-4">
       <div>
@@ -62,6 +85,17 @@ export function HallPage() {
       <div className="text-lg font-semibold" aria-live="polite">
         Сумма: {formatPrice(totalFor(selected))}
       </div>
+      {submitError && (
+        <p role="alert" className="text-sm text-destructive">
+          {submitError}
+        </p>
+      )}
+      <BookingForm
+        defaultName={state.viewer?.name}
+        defaultPhone={state.viewer?.phone}
+        disabled={noSeatsSelected}
+        onValidSubmit={handleSubmit}
+      />
     </div>
   )
 }
