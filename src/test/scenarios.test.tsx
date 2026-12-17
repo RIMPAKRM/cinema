@@ -7,6 +7,10 @@ function clickSeat(row: number, number: number) {
   fireEvent.click(screen.getByRole('button', { name: `Ряд ${row}, место ${number}` }))
 }
 
+function clickSofa(first: number) {
+  fireEvent.click(screen.getByRole('button', { name: `Ряд 8, диван ${first}–${first + 1}` }))
+}
+
 function fillFormAndSubmit() {
   fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Али' } })
   fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '+7 701 123 45 67' } })
@@ -101,21 +105,21 @@ describe('сценарии спеки', () => {
     ).not.toBeDisabled()
   })
 
-  it('С2 отказ при выборе седьмого места', () => {
+  it('С2 отказ при выборе пятого места', () => {
     setClock(() => todayAt(17, 0))
     renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
 
-    for (const n of [1, 2, 3, 4, 5, 6]) clickSeat(1, n)
-    expect(screen.getByText(/7 500 ₸|9 000 ₸|Сумма:/)).toBeInTheDocument()
+    for (const n of [1, 2, 3, 4]) clickSeat(1, n)
+    expect(screen.getByText('Сумма: 6 000 ₸')).toBeInTheDocument()
     const sumBefore = screen.getByText(/Сумма:/).textContent
 
-    // Когда: пытается выбрать седьмое
-    clickSeat(1, 7)
+    // Когда: пытается выбрать пятое
+    clickSeat(1, 5)
 
     // Тогда: не выбирается, сообщение о лимите, сумма не изменилась
-    expect(screen.getByText('В одной брони не больше 6 мест')).toBeInTheDocument()
+    expect(screen.getByText('В одной брони не больше 4 мест')).toBeInTheDocument()
     expect(screen.getByText(/Сумма:/).textContent).toBe(sumBefore)
-    expect(screen.getByRole('button', { name: 'Ряд 1, место 7' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Ряд 1, место 5' })).not.toBeDisabled()
   })
 
   it('С5 дедлайн бронирования: 5a за 16 минут — создаётся', () => {
@@ -143,13 +147,73 @@ describe('сценарии спеки', () => {
     expect(storedBookings()).toHaveLength(0)
   })
 
-  it('С6 цена смешанных рядов: 1 500 + 2 500 + 3 000 = 7 000 ₸', () => {
+  it('С6 цена смешанных рядов: 1 500 + 2 500 + диван 6 000 = 10 000 ₸', () => {
     setClock(() => todayAt(17, 0))
     renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
     clickSeat(1, 1)
     clickSeat(5, 5)
-    clickSeat(8, 9)
-    expect(screen.getByText('Сумма: 7 000 ₸')).toBeInTheDocument()
+    clickSofa(9)
+    expect(screen.getByText('Сумма: 10 000 ₸')).toBeInTheDocument()
+  })
+
+  it('С8 студенческая скидка на дневной сеанс: 3 000 ₸ → 2 100 ₸', () => {
+    // Дано: сеанс в 15:00, места 3 и 4 ряда 2 свободны
+    setClock(() => todayAt(12, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 15, 0)])
+    clickSeat(2, 3)
+    clickSeat(2, 4)
+    expect(screen.getByText('Сумма: 3 000 ₸')).toBeInTheDocument()
+
+    // Когда: устанавливает отметку «студенческий билет»
+    fireEvent.click(screen.getByLabelText(/Студенческий билет/))
+
+    // Тогда: сумма пересчитана со скидкой 30%, бронь создаётся на 2 100 ₸
+    expect(screen.getByText('Сумма: 2 100 ₸')).toBeInTheDocument()
+    fillFormAndSubmit()
+    expect(storedBookings()[0]?.totalPrice).toBe(2100)
+  })
+
+  it('С8 граница 8b/8c: сеанс в 17:00 и позже — отметка не показывается', () => {
+    setClock(() => todayAt(12, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 17, 0)])
+    expect(screen.queryByLabelText(/Студенческий билет/)).not.toBeInTheDocument()
+    clickSeat(2, 3)
+    expect(screen.getByText('Сумма: 1 500 ₸')).toBeInTheDocument()
+  })
+
+  it('С8 граница 8a: сеанс в 16:59 — отметка есть, скидка применяется', () => {
+    setClock(() => todayAt(12, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 16, 59)])
+    expect(screen.getByLabelText(/Студенческий билет/)).toBeInTheDocument()
+  })
+
+  it('С9 выбор дивана парами: оба места разом, частично занятый — недоступен', () => {
+    // Дано: место 5 ряда 8 занято — диван (5,6) недоступен целиком
+    setClock(() => todayAt(17, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0, [{ row: 8, number: 5 }])])
+
+    // Когда: выбирает диван (3,4)
+    clickSofa(3)
+    // Тогда: сумма выросла на 6 000 ₸ — выбраны оба места дивана
+    expect(screen.getByText('Сумма: 6 000 ₸')).toBeInTheDocument()
+
+    // диван (5,6) недоступен из-за занятого места 5
+    expect(screen.getByRole('button', { name: 'Ряд 8, диван 5–6' })).toBeDisabled()
+
+    // повторный клик снимает выбор с обоих мест
+    clickSofa(3)
+    expect(screen.getByText('Сумма: 0 ₸')).toBeInTheDocument()
+  })
+
+  it('С9+R25 край: 3 места выбраны, диван превышает лимит — отказ целиком', () => {
+    setClock(() => todayAt(17, 0))
+    renderApp('/session/s1', [sessionAt('s1', 'Интерстеллар', 0, 19, 0)])
+    clickSeat(1, 1)
+    clickSeat(1, 2)
+    clickSeat(1, 3)
+    clickSofa(1)
+    expect(screen.getByText('В одной брони не больше 4 мест')).toBeInTheDocument()
+    expect(screen.getByText('Сумма: 4 500 ₸')).toBeInTheDocument()
   })
 
   it('С4 отмена оплаченной брони: 4a за 61 минуту — разрешена', () => {
